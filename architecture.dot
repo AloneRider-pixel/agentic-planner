@@ -1,0 +1,22 @@
+digraph G {
+  rankdir=LR; node [shape=box, style=rounded, fontname=Helvetica]; edge [fontname=Helvetica, fontsize=10];
+  goal [label="User goal\n(CLI)"];
+  planner [label="Planner\n(LLM call -> JSON plan\n+ assumptions)"];
+  trace [label="Visible planning trace\n+ JSONL event log", shape=note];
+  subgraph cluster_exec { label="Step executor (per step, max 6 actions)"; fontname=Helvetica;
+    act [label="LLM picks action\n(tool + args) or finishes step"];
+    valid [label="Validate tool/args"];
+    tools [label="Tools\ncalculator | wiki_search\nwiki_page | wikidata_facts\nread_file"];
+    retry [label="Transient error?\nretry with backoff (x2)"];
+  }
+  replan [label="Replan once\nif a step fails"];
+  report [label="Report writer (LLM)\nonly from step results"];
+  out [label="Markdown + JSON report\n(facts, limits, tool calls,\nrecovered errors)"];
+  fault [label="Fault injector\n(timeout / bad response)", style="rounded,dashed"];
+  goal -> planner -> act; planner -> trace [style=dashed];
+  act -> valid -> tools; tools -> act [label="observation or ERROR\n(model self-corrects)"];
+  tools -> retry [label="exception"]; retry -> tools [label="retry"]; retry -> act [label="still failing: ERROR"];
+  fault -> tools [style=dashed, label="inject"];
+  act -> replan [label="step budget used"]; replan -> act [label="revised steps"];
+  act -> report [label="all steps done"]; report -> out;
+}
