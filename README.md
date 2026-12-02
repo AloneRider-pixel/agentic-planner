@@ -30,8 +30,28 @@ Python 3.9+ and the `requests` package. No API key is needed by default.
 - `agent/faults.py`: deliberate failure injection.
 - `agent/llm.py`: OpenAI-compatible client with rate-limit waiting and the record/replay cache.
 - `tests/test_agent.py`: unit tests, run with `python3 -m unittest discover tests`.
-- `architecture.png` / `architecture.dot`: component and control-flow diagram.
+- `1-architecture.png` / `architecture.dot`: component and control-flow diagram.
 - `runs/`: sample transcripts.
+
+## How this meets the brief
+
+| Requirement | Where it lives |
+|---|---|
+| Autonomous, LLM-driven, no hard-coded answers or predefined rules | The plan, every tool choice, every argument and the final report come from the model (`agent/core.py`, `agent/llm.py`). Code only validates tool names and arguments and enforces limits (6 actions per step, 2 retries, 1 replan). |
+| Perceive the environment | Tools read live Wikipedia and Wikidata and local files (`agent/tools.py`). Each observation goes back into the model's context. |
+| Reason about goals | The agent writes a plan with its understanding and assumptions before acting. |
+| Independent action, minimal supervision | One command, no prompts. It plans, calls tools, retries, replans and reports on its own. |
+| Handles failure | Transient errors are retried with backoff. Tool errors are shown to the model, which changes its approach. A step that runs out of actions triggers a replan. `--inject-failure` forces a failure on demand. |
+| Source code, README, install steps, repo link | This repo. Setup is above. Tests: `python3 -m unittest discover tests` (11 pass, offline). |
+
+## Quick check without waiting on the free model
+
+    python3 -m unittest discover tests
+    cat runs/run1_failure_recovery.md        # finished run with an injected timeout that was recovered
+
+A live run on the free endpoint takes 5 to 10 minutes. Set `LLM_BASE_URL`, `LLM_API_KEY` and `LLM_MODEL` for a faster OpenAI-compatible endpoint.
+
+![architecture](1-architecture.png)
 
 ## Limitations
 
