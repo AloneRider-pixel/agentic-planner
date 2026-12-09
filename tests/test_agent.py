@@ -1,8 +1,6 @@
 """Offline unit tests. FakeLLM only scripts the model's replies so control flow can be tested without network."""
-import json
 import unittest
 
-import requests
 
 from agent.core import Agent
 from agent.faults import FaultInjector
