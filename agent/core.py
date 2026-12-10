@@ -83,7 +83,7 @@ class Agent:
                 self.say(f"      ! transient failure in {name} (attempt {attempt}): {exc}")
                 if attempt > TRANSIENT_RETRIES:
                     return False, f"ERROR: {name} keeps failing ({exc}). Try another approach or tool."
-                self.say(f"      -> retrying after backoff")
+                self.say("      -> retrying after backoff")
                 time.sleep(attempt)
         return False, "ERROR: unreachable"
 
